@@ -1,0 +1,1422 @@
+e<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สุขภาวะรากแก้ว — ชุมชนกุดจิก</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --jade:       #1a6b4a;
+  --jade-mid:   #2d9264;
+  --jade-light: #4ab87e;
+  --sage:       #7ec8a0;
+  --mint:       #b8e8ca;
+  --mist:       #e8f7ef;
+  --cream:      #f5faf7;
+  --forest:     #0b3526;
+  --gold:       #c9a84c;
+  --warm:       #f8f4ec;
+  --red-soft:   #fdecea;
+  --red-line:   #e07070;
+  --text-dark:  #142a1e;
+  --text-mid:   #3a5a48;
+  --text-light: #7aaa8a;
+  --white:      #ffffff;
+  --fh: 'Mitr', sans-serif;
+  --fb: 'Sarabun', sans-serif;
+  --r: 18px;
+  --rs: 10px;
+}
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--fb); }
+
+/* ─── SLIDE ENGINE ─── */
+#viewport {
+  width: 100vw; height: 100vh;
+  position: relative; overflow: hidden;
+  background: var(--cream);
+}
+
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  transform: translateX(60px);
+  pointer-events: none;
+  transition: none;
+  will-change: transform, opacity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint) transparent;
+}
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-thumb { background: var(--mint); border-radius: 4px; }
+
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: all;
+  z-index: 10;
+}
+.slide.exit-left  { opacity: 0; transform: translateX(-80px); pointer-events: none; z-index: 5; }
+.slide.exit-right { opacity: 0; transform: translateX(80px);  pointer-events: none; z-index: 5; }
+.slide.enter-left  { opacity: 0; transform: translateX(-80px); }
+.slide.enter-right { opacity: 0; transform: translateX(80px);  }
+
+.slide.animating {
+  transition: opacity .55s cubic-bezier(.4,0,.2,1),
+              transform .55s cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── SLIDE INNER ─── */
+.slide-inner {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 80px clamp(1.2rem,6vw,5rem) 100px;
+}
+
+/* ─── NAV BAR ─── */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 58px;
+  background: rgba(245,250,247,0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(126,200,160,0.2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(1rem,4vw,2.5rem);
+  box-shadow: 0 1px 18px rgba(26,107,74,0.07);
+  gap: 1rem;
+}
+.topbar-logo {
+  font-family: var(--fh); font-size: 1rem; font-weight: 600;
+  color: var(--jade); display: flex; align-items: center; gap: .4rem;
+  cursor: pointer; user-select: none; flex-shrink: 0;
+}
+.topbar-logo span.sub { font-size: .72rem; color: var(--text-light); font-weight: 400; margin-left: .2rem; }
+
+/* ── desktop nav links (right side) ── */
+.topbar-links {
+  display: flex; align-items: center; gap: .15rem;
+  flex: 1; justify-content: flex-end;
+}
+.topbar-links button {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--fb); font-size: .78rem; font-weight: 500;
+  color: var(--text-mid); padding: .3rem .6rem; border-radius: 6px;
+  transition: color .2s, background .2s; white-space: nowrap;
+  line-height: 1.2;
+}
+.topbar-links button:hover   { color: var(--jade); background: var(--mist); }
+.topbar-links button.tl-active { color: var(--jade); background: var(--mist); font-weight: 700; }
+
+/* slide counter */
+.slide-counter {
+  font-family: var(--fh); font-size: .78rem; font-weight: 500;
+  color: var(--text-light); white-space: nowrap; flex-shrink: 0;
+}
+
+/* progress dots — hidden on desktop, shown only on mobile */
+.dot-nav {
+  display: none; gap: .5rem; align-items: center;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--mint); cursor: pointer;
+  transition: background .3s, transform .3s, width .3s;
+  border: none; padding: 0; outline: none;
+}
+.dot.active { background: var(--jade); transform: scale(1.25); width: 22px; border-radius: 4px; }
+.dot:hover:not(.active) { background: var(--sage); }
+
+/* hamburger */
+.hamburger-btn {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer;
+  padding: 4px; flex-shrink: 0;
+}
+.hamburger-btn span { display: block; width: 22px; height: 2px; background: var(--jade); border-radius: 2px; transition: all .3s; }
+
+/* mobile dropdown menu */
+.mobile-nav-dropdown {
+  display: none; position: fixed;
+  top: 58px; left: 0; right: 0; z-index: 190;
+  background: rgba(245,250,247,0.98);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--mint);
+  padding: .6rem 1.2rem .8rem;
+  flex-direction: column; gap: .2rem;
+  box-shadow: 0 8px 28px rgba(26,107,74,.1);
+}
+.mobile-nav-dropdown.open { display: flex; }
+.mobile-nav-dropdown button {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--fb); font-size: .92rem; font-weight: 500;
+  color: var(--text-mid); padding: .55rem .9rem;
+  border-radius: 8px; text-align: left;
+  transition: background .2s, color .2s;
+}
+.mobile-nav-dropdown button:hover   { background: var(--mist); color: var(--jade); }
+.mobile-nav-dropdown button.tl-active { color: var(--jade); font-weight: 700; }
+
+/* ─── BOTTOM NAV ARROWS ─── */
+#bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  height: 58px;
+  background: rgba(245,250,247,0.95);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(126,200,160,0.18);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(1rem,4vw,2.5rem);
+}
+.nav-arrow {
+  display: flex; align-items: center; gap: .55rem;
+  background: none; border: none; cursor: pointer;
+  color: var(--text-mid); font-family: var(--fb); font-size: .85rem;
+  font-weight: 600; padding: .45rem .9rem; border-radius: 50px;
+  transition: background .2s, color .2s, transform .2s;
+}
+.nav-arrow:hover { background: var(--mist); color: var(--jade); }
+.nav-arrow:active { transform: scale(.96); }
+.nav-arrow:disabled { opacity: .3; pointer-events: none; }
+.arrow-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--jade), var(--jade-mid));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: .95rem;
+  box-shadow: 0 3px 12px rgba(26,107,74,.3);
+  transition: transform .2s;
+}
+.nav-arrow:hover .arrow-icon { transform: scale(1.08); }
+.nav-section-label {
+  font-size: .72rem; color: var(--text-light); font-weight: 400;
+  display: block; line-height: 1.1;
+}
+.nav-section-name {
+  font-size: .82rem; color: var(--text-mid); font-weight: 600;
+  display: block; max-width: 160px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ─── SECTION LABEL/TITLE ─── */
+.s-eyebrow {
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--jade-mid);
+  background: var(--mist); padding: .26rem .9rem;
+  border-radius: 50px; display: inline-block; margin-bottom: .9rem;
+}
+.s-title {
+  font-family: var(--fh); font-size: clamp(1.6rem,4vw,2.8rem);
+  font-weight: 600; color: var(--forest); line-height: 1.2;
+  margin-bottom: .7rem;
+}
+.s-title em { font-style: normal; color: var(--jade-mid); }
+.s-desc {
+  font-size: clamp(.88rem,1.8vw,1.02rem);
+  color: var(--text-mid); line-height: 1.75;
+  max-width: 640px;
+}
+.s-divider {
+  width: 50px; height: 3px;
+  background: linear-gradient(90deg, var(--jade), var(--sage));
+  border-radius: 3px; margin: 1rem 0 2rem;
+}
+
+/* ─── CARD BASE ─── */
+.card {
+  background: var(--white); border-radius: var(--r);
+  border: 1px solid var(--mint);
+  transition: transform .25s, box-shadow .25s;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 40px rgba(26,107,74,.14); }
+.card-icon { font-size: 2rem; margin-bottom: .7rem; }
+.card h3 { font-family: var(--fh); font-size: 1rem; font-weight: 600; color: var(--forest); margin-bottom: .4rem; }
+.card p  { font-size: .86rem; color: var(--text-mid); line-height: 1.7; }
+
+/* tag chips */
+.tag { display: inline-block; background: var(--mist); color: var(--jade); font-size: .72rem; font-weight: 600; padding: .22rem .65rem; border-radius: 20px; margin: .15rem .08rem; }
+
+/* ─────────────────────────────
+   SLIDE 1 – HERO
+───────────────────────────── */
+#slide-0 {
+  background:
+    radial-gradient(ellipse 75% 65% at 75% 30%, rgba(74,184,126,.18) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 70% at 5% 80%, rgba(26,107,74,.11) 0%, transparent 60%),
+    var(--cream);
+}
+.hero-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center; gap: 0; position: relative;
+}
+.hero-leaf {
+  position: absolute; right: -4%; top: 50%; transform: translateY(-50%);
+  font-size: clamp(160px,28vw,380px); opacity: .045; pointer-events: none;
+  animation: leaff 9s ease-in-out infinite; user-select: none;
+}
+@keyframes leaff {
+  0%,100%{ transform: translateY(-50%) rotate(0deg); }
+  50%    { transform: translateY(-53%) rotate(5deg); }
+}
+.hero-pill {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--mist); border: 1px solid var(--sage);
+  color: var(--jade); border-radius: 50px;
+  padding: .36rem 1.1rem; font-size: .78rem; font-weight: 700;
+  letter-spacing: .04em; margin-bottom: 1.4rem;
+  animation: fadeUp .7s ease both;
+}
+.pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--jade-light);
+  animation: pd 2s infinite;
+}
+@keyframes pd { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.6);opacity:.5;} }
+.hero-title {
+  font-family: var(--fh); font-size: clamp(2.4rem,6.5vw,4.6rem);
+  font-weight: 600; line-height: 1.15; color: var(--forest);
+  margin-bottom: .8rem;
+  animation: fadeUp .7s .1s ease both;
+}
+.hero-title em { font-style: normal; color: var(--jade-mid); position: relative; }
+.hero-title em::after {
+  content:''; position:absolute; bottom:2px; left:0; right:0;
+  height:3px; background: linear-gradient(90deg,var(--jade-light),var(--sage));
+  border-radius:3px;
+}
+.hero-sub {
+  font-size: clamp(.92rem,2vw,1.12rem); color: var(--text-mid);
+  max-width: 560px; margin-bottom: 2rem; line-height: 1.8;
+  animation: fadeUp .7s .22s ease both;
+}
+.hero-stats {
+  display: flex; gap: clamp(.8rem,3vw,2.5rem); flex-wrap: wrap;
+  justify-content: center; margin-bottom: 2.5rem;
+  animation: fadeUp .7s .34s ease both;
+}
+.hstat { text-align: center; }
+.hstat-n { font-family: var(--fh); font-size: clamp(1.4rem,3vw,2.1rem); font-weight: 600; color: var(--jade); }
+.hstat-l { font-size: .73rem; color: var(--text-light); font-weight: 500; }
+.hero-btn {
+  background: linear-gradient(135deg, var(--jade), var(--jade-mid));
+  color: white; padding: .85rem 2.2rem; border-radius: 50px;
+  font-family: var(--fb); font-size: .94rem; font-weight: 600;
+  border: none; cursor: pointer;
+  box-shadow: 0 4px 22px rgba(26,107,74,.32);
+  transition: transform .2s, box-shadow .2s;
+  animation: fadeUp .7s .46s ease both;
+  display: inline-flex; align-items: center; gap: .5rem;
+}
+.hero-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,107,74,.42); }
+
+/* ─────────────────────────────
+   SLIDE 2 – PROFILE / ที่มา
+───────────────────────────── */
+#slide-1 { background: var(--white); }
+.profile-grid {
+  display: grid; gap: 1.3rem;
+  grid-template-columns: 1fr 1fr;
+}
+.pcard {
+  background: var(--cream); border-radius: var(--r);
+  border: 1px solid var(--mint); padding: 1.5rem;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+}
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(26,107,74,.12); }
+.pcard::before { content:''; position:absolute; top:0;left:0; width:4px; height:100%; background: linear-gradient(180deg,var(--jade),var(--sage)); }
+.pcard-icon { font-size: 1.7rem; margin-bottom: .55rem; }
+.pcard h3 { font-family: var(--fh); font-size: .95rem; font-weight: 600; color: var(--forest); margin-bottom: .35rem; }
+.pcard p  { font-size: .84rem; color: var(--text-mid); line-height: 1.7; }
+.pcard-full { grid-column: 1 / -1; }
+.stat-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: .7rem; margin-top: 1.2rem; }
+.sbox { background: var(--white); border: 1px solid var(--mint); border-radius: var(--rs); padding: .9rem .6rem; text-align: center; }
+.sbox-n { font-family: var(--fh); font-size: 1.5rem; font-weight: 600; color: var(--jade); }
+.sbox-l { font-size: .73rem; color: var(--text-mid); margin-top: .15rem; }
+
+/* ─────────────────────────────
+   SLIDE 3–7 – 5 มิติ (shared dim styles)
+───────────────────────────── */
+.dim-slide { background: var(--mist); }
+.dim-layout {
+  flex: 1; display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 2rem; align-items: start;
+}
+.dim-hero-card {
+  background: var(--white); border-radius: var(--r);
+  padding: 2rem; box-shadow: 0 6px 30px rgba(26,107,74,.1);
+  border: 1px solid var(--mint); position: sticky; top: 0;
+}
+.dim-num-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; color: var(--text-light); margin-bottom: .4rem; }
+.dim-big-icon { font-size: 3.5rem; margin-bottom: .7rem; }
+.dim-main-title { font-family: var(--fh); font-size: 1.7rem; font-weight: 600; color: var(--forest); margin-bottom: .2rem; }
+.dim-eng { font-size: .82rem; color: var(--jade-mid); font-weight: 600; margin-bottom: 1rem; }
+.dim-accent-bar { height: 5px; border-radius: 3px; margin-bottom: 1.2rem; }
+.dim-intro-text { font-size: .88rem; color: var(--text-mid); line-height: 1.75; }
+
+.dim-detail-col { display: flex; flex-direction: column; gap: 1.2rem; }
+.dim-box {
+  border-radius: var(--r); padding: 1.4rem 1.6rem;
+}
+.dim-box-prob { background: var(--red-soft); border-left: 4px solid var(--red-line); }
+.dim-box-sol  { background: var(--mist);    border-left: 4px solid var(--jade-light); }
+.dim-box-label { font-size: .7rem; font-weight: 700; letter-spacing: .06em; margin-bottom: .5rem; display: flex; align-items: center; gap: .4rem; }
+.dim-box-prob .dim-box-label { color: #c85050; }
+.dim-box-sol  .dim-box-label { color: var(--jade); }
+.dim-box-title { font-family: var(--fh); font-size: 1rem; font-weight: 600; color: var(--forest); margin-bottom: .5rem; }
+.dim-box p { font-size: .87rem; color: var(--text-mid); line-height: 1.72; }
+.dim-box ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .4rem; margin-top: .3rem; }
+.dim-box ul li { font-size: .86rem; color: var(--text-mid); padding-left: 1.2rem; position: relative; line-height: 1.6; }
+.dim-box ul li::before { content:'›'; position:absolute; left:0; color:var(--jade); font-weight:700; }
+
+/* accent colors per dimension */
+.d1 .dim-accent-bar { background: linear-gradient(90deg,#2d9264,#7ec8a0); }
+.d2 .dim-accent-bar { background: linear-gradient(90deg,#4a9fb8,#9ad8e8); }
+.d3 .dim-accent-bar { background: linear-gradient(90deg,#8a5cd6,#c8a4f0); }
+.d4 .dim-accent-bar { background: linear-gradient(90deg,#d6845c,#f0c8a4); }
+.d5 .dim-accent-bar { background: linear-gradient(90deg,#c8a84b,#e8d88a); }
+
+/* ─────────────────────────────
+   SLIDE 8 – OBJECTIVES
+───────────────────────────── */
+#slide-7 { background: var(--white); }
+.obj-grid {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap: 1.2rem; flex: 1;
+}
+.ocard {
+  background: linear-gradient(155deg,var(--mist),var(--white));
+  border: 1px solid var(--mint); border-radius: var(--r);
+  padding: 1.6rem; text-align: center;
+  transition: transform .2s, box-shadow .2s;
+}
+.ocard:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(26,107,74,.12); }
+.onum {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg,var(--jade),var(--jade-mid));
+  color: white; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fh); font-size: .95rem; font-weight: 600;
+  margin: 0 auto .9rem;
+}
+.ocard h3 { font-family: var(--fh); font-size: .9rem; font-weight: 600; color: var(--forest); margin-bottom: .4rem; }
+.ocard p  { font-size: .82rem; color: var(--text-mid); line-height: 1.65; }
+
+/* ─────────────────────────────
+   SLIDE 9 – OUTCOMES
+───────────────────────────── */
+#slide-8 { background: var(--mist); }
+.out-grid {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 1.2rem; flex: 1;
+}
+.outcard {
+  background: var(--white); border: 1px solid var(--mint); border-radius: var(--r);
+  padding: 1.6rem; transition: transform .2s, box-shadow .2s;
+}
+.outcard:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(26,107,74,.12); }
+.outcard-icon { font-size: 1.9rem; margin-bottom: .8rem; }
+.outcard h3 { font-family: var(--fh); font-size: .95rem; font-weight: 600; color: var(--forest); margin-bottom: .4rem; }
+.outcard p  { font-size: .84rem; color: var(--text-mid); line-height: 1.65; }
+
+/* ─────────────────────────────
+   SLIDE 10 – SUSTAINABILITY
+───────────────────────────── */
+#slide-9 {
+  background: linear-gradient(155deg, var(--forest) 0%, #1d5c3a 100%);
+  color: white;
+}
+#slide-9 .s-eyebrow { background: rgba(255,255,255,.12); color: var(--mint); }
+#slide-9 .s-title   { color: white; }
+#slide-9 .s-desc    { color: rgba(255,255,255,.75); }
+#slide-9 .s-divider { background: linear-gradient(90deg,var(--sage),var(--mint)); }
+.sust-grid {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 1.2rem; flex: 1;
+}
+.scard {
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--r); padding: 1.5rem;
+  backdrop-filter: blur(6px);
+  transition: background .2s, transform .2s;
+}
+.scard:hover { background: rgba(255,255,255,.14); transform: translateY(-4px); }
+.scard-icon { font-size: 1.8rem; margin-bottom: .6rem; }
+.scard h3 { font-family: var(--fh); font-size: .97rem; font-weight: 600; color: var(--mint); margin-bottom: .4rem; }
+.scard p  { font-size: .84rem; color: rgba(255,255,255,.75); line-height: 1.65; }
+.tl-strip {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: .9rem; margin-top: 1.8rem;
+}
+.tlc {
+  background: rgba(255,255,255,.1); border-radius: 12px;
+  padding: 1.1rem; text-align: center;
+  border: 1px solid rgba(255,255,255,.14);
+}
+.tlc-y { font-family: var(--fh); font-size: .85rem; color: var(--mint); font-weight: 700; margin-bottom: .35rem; }
+.tlc-t { font-size: .8rem; color: rgba(255,255,255,.78); line-height: 1.5; }
+
+/* ─────────────────────────────
+   SLIDE 11 – SUMMARY
+───────────────────────────── */
+#slide-10 {
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(74,184,126,.12), transparent 70%),
+    var(--cream);
+}
+.sum-inner {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+}
+.sum-card {
+  max-width: 780px; width: 100%;
+  background: var(--white); border-radius: 24px;
+  padding: clamp(2rem,5vw,3.5rem);
+  box-shadow: 0 8px 50px rgba(26,107,74,.14);
+  border: 1px solid var(--mint); text-align: center;
+  position: relative; overflow: hidden;
+}
+.sum-card::before {
+  content:''; position:absolute; top:0;left:0;right:0;
+  height:5px; background: linear-gradient(90deg,var(--jade),var(--jade-mid),var(--sage));
+}
+.sum-quote {
+  font-family: var(--fh); font-size: clamp(1.1rem,2.5vw,1.55rem);
+  font-weight: 500; color: var(--forest); line-height: 1.55;
+  font-style: italic; margin-bottom: 1.4rem;
+}
+.sum-text { font-size: .95rem; color: var(--text-mid); line-height: 1.85; max-width: 650px; margin: 0 auto; }
+.sum-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+.btn-p {
+  background: linear-gradient(135deg,var(--jade),var(--jade-mid));
+  color: white; padding: .8rem 1.8rem; border-radius: 50px;
+  font-family: var(--fb); font-size: .9rem; font-weight: 600;
+  border: none; cursor: pointer;
+  box-shadow: 0 4px 18px rgba(26,107,74,.3);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-p:hover { transform: translateY(-2px); box-shadow: 0 7px 26px rgba(26,107,74,.4); }
+.btn-o {
+  background: transparent; color: var(--jade);
+  padding: .8rem 1.8rem; border-radius: 50px;
+  border: 2px solid var(--jade-mid); font-family: var(--fb);
+  font-size: .9rem; font-weight: 600; cursor: pointer;
+  transition: background .2s;
+}
+.btn-o:hover { background: var(--mist); }
+
+/* ─── SWIPE HINT ─── */
+.swipe-hint {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .73rem; color: var(--text-light);
+  position: absolute; bottom: 68px; right: clamp(1rem,4vw,2.5rem);
+  animation: fadeInOut 3s 2s ease forwards;
+  opacity: 0;
+}
+@keyframes fadeInOut {
+  0%{opacity:0;} 20%{opacity:1;} 75%{opacity:1;} 100%{opacity:0;}
+}
+.swipe-arrows { display: flex; gap: 2px; }
+.swipe-arrow { animation: slideArr 1.5s ease-in-out infinite; }
+.swipe-arrow:nth-child(2){ animation-delay:.2s; }
+.swipe-arrow:nth-child(3){ animation-delay:.4s; }
+@keyframes slideArr {
+  0%,100%{opacity:.3;transform:translateX(0);}
+  50%{opacity:1;transform:translateX(4px);}
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(22px);}
+  to  {opacity:1;transform:translateY(0);}
+}
+.au { animation: fadeUp .6s ease both; }
+.au1{ animation-delay:.06s; } .au2{ animation-delay:.14s; }
+.au3{ animation-delay:.22s; } .au4{ animation-delay:.3s; }
+.au5{ animation-delay:.38s; }
+
+/* ─── SLIDE 11 : TEAM ─── */
+#slide-11 {
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 20%, rgba(74,184,126,.13), transparent 65%),
+    var(--white);
+}
+.team-header-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+}
+.team-count-badge {
+  background: var(--mist); border: 1px solid var(--mint);
+  color: var(--jade); border-radius: 50px;
+  padding: .35rem 1rem; font-size: .82rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: .4rem;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+.member-card {
+  background: var(--cream); border: 1px solid var(--mint);
+  border-radius: var(--r); padding: 1.1rem 1.3rem;
+  display: flex; align-items: center; gap: .9rem;
+  transition: transform .2s, box-shadow .2s;
+}
+.member-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(26,107,74,.12); }
+.member-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--jade), var(--jade-light));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: white; font-weight: 700;
+  flex-shrink: 0; font-family: var(--fh);
+}
+.member-info { min-width: 0; }
+.member-name {
+  font-family: var(--fh); font-size: .88rem; font-weight: 600;
+  color: var(--forest); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.member-id {
+  font-size: .75rem; color: var(--text-light); font-weight: 500;
+  margin-top: .15rem; font-family: var(--fb);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+  .topbar-links button { font-size: .72rem; padding: .28rem .45rem; }
+}
+@media (max-width: 900px) {
+  .dim-layout { grid-template-columns: 1fr; }
+  .dim-hero-card { position: static; }
+  .tl-strip { grid-template-columns: 1fr 1fr; }
+  .topbar-links { display: none; }
+  .hamburger-btn { display: flex; }
+  .dot-nav { display: flex; }
+  .slide-counter { display: none; }
+}
+@media (max-width: 640px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .pcard-full { grid-column: unset; }
+  .stat-strip { grid-template-columns: repeat(3,1fr); }
+  .tl-strip { grid-template-columns: 1fr 1fr; }
+  .nav-section-name { display: none; }
+  .nav-section-label { display: none; }
+  .dot-nav { display: none; }
+}
+@media (max-width: 400px) {
+  .tl-strip { grid-template-columns: 1fr; }
+  .stat-strip { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div id="topbar">
+  <div class="topbar-logo" onclick="goTo(0)">
+    🌿 สุขภาวะรากแก้ว
+    <span class="sub">| กุดจิก</span>
+  </div>
+
+  <!-- desktop nav links -->
+  <nav class="topbar-links" id="topbarLinks"></nav>
+
+  <!-- dots (mobile) -->
+  <div class="dot-nav" id="dotNav"></div>
+
+  <div class="slide-counter" id="slideCounter">1 / 12</div>
+
+  <!-- hamburger (mobile) -->
+  <button class="hamburger-btn" id="hamburgerBtn" aria-label="เมนู">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- mobile dropdown -->
+<div class="mobile-nav-dropdown" id="mobileNav"></div>
+
+<!-- ═══ VIEWPORT ═══ -->
+<div id="viewport">
+
+  <!-- ── SLIDE 0 : HERO ── -->
+  <div class="slide" id="slide-0">
+    <div class="slide-inner">
+      <div class="hero-wrap">
+        <div class="hero-leaf">🌿</div>
+        <div class="hero-pill au"><div class="pulse-dot"></div> ตำบลกุดจิก อ.สูงเนิน จ.นครราชสีมา</div>
+        <h1 class="hero-title">
+          สุขภาวะรากแก้ว<br>
+          <em>ชุมชนกุดจิก</em>
+        </h1>
+        <p class="hero-sub au">
+          โครงการฟื้นฟูสุขภาพองค์รวมสำหรับชุมชนกึ่งเมืองในโคราช<br>
+          ครอบคลุมทั้ง 5 มิติ เพื่อชุมชนที่แข็งแกร่งจากรากฐาน
+        </p>
+        <div class="hero-stats">
+          <div class="hstat au1"><div class="hstat-n">~4,800</div><div class="hstat-l">ประชากร</div></div>
+          <div class="hstat au2"><div class="hstat-n">12</div><div class="hstat-l">หมู่บ้าน</div></div>
+          <div class="hstat au3"><div class="hstat-n">5</div><div class="hstat-l">มิติสุขภาวะ</div></div>
+          <div class="hstat au4"><div class="hstat-n">3 ปี</div><div class="hstat-l">แผนดำเนินการ</div></div>
+        </div>
+        <button class="hero-btn" onclick="nextSlide()">เริ่มสำรวจโครงการ →</button>
+      </div>
+    </div>
+    <div class="swipe-hint">
+      <span>เลื่อนไปข้างหน้า</span>
+      <div class="swipe-arrows">
+        <span class="swipe-arrow">›</span>
+        <span class="swipe-arrow">›</span>
+        <span class="swipe-arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 1 : PROFILE ── -->
+  <div class="slide" id="slide-1">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">ที่มาและความสำคัญ</span></div>
+      <h2 class="s-title au1">ทำไมต้อง <em>"กุดจิก"</em>?</h2>
+      <p class="s-desc au2">ชุมชนกึ่งเมืองที่สะท้อนปัญหาสุขภาพชุมชนไทยอย่างครบถ้วน ทั้งมิติกาย จิต สังคม จิตวิญญาณ และปัญญา</p>
+      <div class="s-divider"></div>
+      <div class="profile-grid">
+        <div class="pcard au1">
+          <div class="pcard-icon">🗺️</div>
+          <h3>บริบทชุมชนกึ่งเมือง</h3>
+          <p>กุดจิกอยู่ระหว่างการเปลี่ยนผ่าน มีทั้งเกษตรกรดั้งเดิมและแรงงานในนิคมอุตสาหกรรมสูงเนิน วิถีชีวิตเปลี่ยนเร็ว ภูมิปัญญาเสี่ยงสูญหาย</p>
+        </div>
+        <div class="pcard au2">
+          <div class="pcard-icon">🏭</div>
+          <h3>ผลกระทบจากอุตสาหกรรม</h3>
+          <p>นิคมฯ สูงเนินดึงแรงงาน ครอบครัวแยกย้าย ผู้สูงอายุอยู่ลำพัง วัยทำงานเครียดสูง สภาพแวดล้อมเสื่อมโทรม</p>
+        </div>
+        <div class="pcard au3">
+          <div class="pcard-icon">📋</div>
+          <h3>หลักฐานจากการวิจัย</h3>
+          <p>พบพฤติกรรมเสี่ยงและโรคประจำตัวเพิ่มขึ้น หนี้ครัวเรือน ปัญหาสุขาภิบาล และขาดองค์ความรู้สุขภาพ</p>
+        </div>
+        <div class="pcard au4">
+          <div class="pcard-icon">🌾</div>
+          <h3>ศักยภาพที่มีอยู่</h3>
+          <p>มีวัด โรงเรียน รพ.สต. เป็นฐาน ประชาชนจิตอาสาสูง เหมาะพัฒนาแกนนำสุขภาวะจากภายใน</p>
+        </div>
+        <div class="pcard pcard-full au5">
+          <div class="pcard-icon">📊</div>
+          <h3>ข้อมูลสุขภาพพื้นฐานชุมชนกุดจิก</h3>
+          <div class="stat-strip">
+            <div class="sbox"><div class="sbox-n">28%</div><div class="sbox-l">ผู้มีโรค NCDs</div></div>
+            <div class="sbox"><div class="sbox-n">34%</div><div class="sbox-l">ครัวเรือนมีหนี้</div></div>
+            <div class="sbox"><div class="sbox-n">22%</div><div class="sbox-l">ผู้สูงอายุอยู่ลำพัง</div></div>
+            <div class="sbox"><div class="sbox-n">41%</div><div class="sbox-l">เยาวชนติดโซเชียล&gt;5ชม.</div></div>
+            <div class="sbox"><div class="sbox-n">18%</div><div class="sbox-l">เครียดเรื้อรัง</div></div>
+            <div class="sbox"><div class="sbox-n">60%</div><div class="sbox-l">ขาดความรู้สุขภาพ</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 2 : มิติกาย ── -->
+  <div class="slide dim-slide d1" id="slide-2">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">5 มิติสุขภาวะ — มิติที่ 01</span></div>
+      <div class="s-divider" style="margin-top:.5rem;"></div>
+      <div class="dim-layout">
+        <div class="dim-hero-card au1">
+          <div class="dim-num-label">DIMENSION 01 / 05</div>
+          <div class="dim-big-icon">🫀</div>
+          <div class="dim-main-title">มิติกาย</div>
+          <div class="dim-eng">Physical Well-being</div>
+          <div class="dim-accent-bar"></div>
+          <p class="dim-intro-text">สุขภาพร่างกายเป็นรากฐานของทุกมิติ เมื่อกายไม่แข็งแรง มิติอื่นก็พังตามมา ชุมชนกุดจิกมีโรคกายเรื้อรังสูงเพราะวิถีชีวิตเปลี่ยน</p>
+          <div style="margin-top:1.2rem;">
+            <span class="tag">ตรวจสุขภาพเชิงรุก</span>
+            <span class="tag">สมุนไพรโคราช</span>
+            <span class="tag">ออกกำลังกายชุมชน</span>
+          </div>
+        </div>
+        <div class="dim-detail-col au2">
+          <div class="dim-box dim-box-prob">
+            <div class="dim-box-label">⚠ ปัญหาที่พบในชุมชนกุดจิก</div>
+            <div class="dim-box-title">โรค NCDs ระบาดในวัยแรงงาน</div>
+            <p>แรงงานในนิคมฯ รับประทานอาหารสำเร็จรูปสูง ขาดการออกกำลังกาย สูบบุหรี่ ดื่มแอลกอฮอล์ อัตราเบาหวาน-ความดันพุ่งในกลุ่มอายุ 40–60 ปี</p>
+            <ul>
+              <li>ร้านสะดวกซื้อและอาหารจานด่วนเพิ่มขึ้น 3 เท่าในรอบ 10 ปี</li>
+              <li>เกษตรกรใช้สารเคมีกำจัดศัตรูพืชโดยไม่มีอุปกรณ์ป้องกัน</li>
+              <li>สวนสาธารณะและพื้นที่ออกกำลังกายไม่เพียงพอ</li>
+            </ul>
+          </div>
+          <div class="dim-box dim-box-sol">
+            <div class="dim-box-label">✅ แนวทางแก้ไขในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ระบบสุขภาพเชิงรุกและภูมิปัญญาท้องถิ่น</div>
+            <p>พัฒนา รพ.สต. กุดจิก เป็นศูนย์ตรวจสุขภาพเชิงรุก ฟื้นฟูสวนสมุนไพรชุมชน และจัดพื้นที่ออกกำลังกายกลางแจ้ง</p>
+            <ul>
+              <li>คลินิกตรวจสุขภาพรายปีฟรีทุกครัวเรือน</li>
+              <li>โปรแกรมโยคะและไทเก๊กชุมชน สัปดาห์ละ 3 ครั้ง</li>
+              <li>แปลงสมุนไพรโคราชชุมชน 12 แปลงต่อหมู่บ้าน</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 3 : มิติจิตใจ ── -->
+  <div class="slide dim-slide d2" id="slide-3">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">5 มิติสุขภาวะ — มิติที่ 02</span></div>
+      <div class="s-divider" style="margin-top:.5rem;"></div>
+      <div class="dim-layout">
+        <div class="dim-hero-card au1">
+          <div class="dim-num-label">DIMENSION 02 / 05</div>
+          <div class="dim-big-icon">🧘</div>
+          <div class="dim-main-title">มิติจิตใจ</div>
+          <div class="dim-eng">Mental Well-being</div>
+          <div class="dim-accent-bar"></div>
+          <p class="dim-intro-text">ความเครียดและปัญหาจิตใจเป็น "โรคเงียบ" ที่ซ่อนอยู่ในชุมชนกุดจิก ผู้ป่วยไม่กล้าขอความช่วยเหลือและไม่มีบริการใกล้บ้าน</p>
+          <div style="margin-top:1.2rem;">
+            <span class="tag">กลุ่มสนทนาสุขภาพจิต</span>
+            <span class="tag">สติบำบัด</span>
+            <span class="tag">อสม.สุขภาพจิต</span>
+          </div>
+        </div>
+        <div class="dim-detail-col au2">
+          <div class="dim-box dim-box-prob">
+            <div class="dim-box-label">⚠ ปัญหาที่พบในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ความเครียดเรื้อรังจากหนี้สินและงาน</div>
+            <p>แรงงานนิคมฯ เครียดจากชั่วโมงงานและหนี้บ้าน-รถ เกษตรกรวิตกจากราคาพืชผลตกต่ำ ผู้สูงอายุเหงาและซึมเศร้า แต่ไร้บริการจิตเวชใกล้บ้าน</p>
+            <ul>
+              <li>18% ของประชากรมีภาวะเครียดเรื้อรัง</li>
+              <li>ผู้สูงอายุ 60+ กว่า 30% มีอาการซึมเศร้าระดับอ่อน-ปานกลาง</li>
+              <li>ไม่มีนักจิตวิทยาชุมชนในระยะ 30 กม.</li>
+            </ul>
+          </div>
+          <div class="dim-box dim-box-sol">
+            <div class="dim-box-label">✅ แนวทางแก้ไขในชุมชนกุดจิก</div>
+            <div class="dim-box-title">เครือข่ายสุขภาพจิตชุมชนและสติบำบัด</div>
+            <p>อบรม อสม. เป็น Mental Health First Aid จัดกลุ่มสนทนาสุขภาพจิต และร่วมวัดจัดโปรแกรมสติสำหรับทุกวัย</p>
+            <ul>
+              <li>กลุ่ม "คุยสบายใจ" ทุกบ่ายวันศุกร์ที่ศาลาหมู่บ้าน</li>
+              <li>อสม. สุขภาพจิต 2 คนต่อหมู่บ้าน รับส่งต่อกรณีเร่งด่วน</li>
+              <li>โปรแกรมสมาธิ 8 สัปดาห์ ร่วมกับวัดในตำบล</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 4 : มิติสังคม ── -->
+  <div class="slide dim-slide d3" id="slide-4">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">5 มิติสุขภาวะ — มิติที่ 03</span></div>
+      <div class="s-divider" style="margin-top:.5rem;"></div>
+      <div class="dim-layout">
+        <div class="dim-hero-card au1">
+          <div class="dim-num-label">DIMENSION 03 / 05</div>
+          <div class="dim-big-icon">🤝</div>
+          <div class="dim-main-title">มิติสังคม</div>
+          <div class="dim-eng">Social Well-being</div>
+          <div class="dim-accent-bar"></div>
+          <p class="dim-intro-text">ชุมชนกุดจิกเผชิญกับการสูญสิ้นสายสัมพันธ์ ผู้คนอยู่ร่วมกันแต่ไม่ดูแลกัน เครือข่ายสังคมเจือจางลงทุกปี</p>
+          <div style="margin-top:1.2rem;">
+            <span class="tag">ชมรมดูแลกัน</span>
+            <span class="tag">เยี่ยมบ้านผู้สูงวัย</span>
+            <span class="tag">เชื่อมวัย</span>
+          </div>
+        </div>
+        <div class="dim-detail-col au2">
+          <div class="dim-box dim-box-prob">
+            <div class="dim-box-label">⚠ ปัญหาที่พบในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ผู้สูงอายุโดดเดี่ยว เยาวชนห่างชุมชน</div>
+            <p>ลูกหลานย้ายเข้าทำงานนิคมฯ หรือในเมือง ผู้สูงอายุถูกทิ้งดูแลหลาน ประเพณีชุมชนเสื่อมถอย ความขัดแย้งครอบครัวเพิ่มจากแรงกดดันเศรษฐกิจ</p>
+            <ul>
+              <li>22% ของผู้สูงอายุอาศัยอยู่คนเดียวโดยไม่มีผู้ดูแล</li>
+              <li>กิจกรรมประเพณีชุมชนลดลงกว่า 60% ในรอบ 15 ปี</li>
+              <li>อัตราการหย่าร้างเพิ่มขึ้น 2 เท่าในรอบ 10 ปี</li>
+            </ul>
+          </div>
+          <div class="dim-box dim-box-sol">
+            <div class="dim-box-label">✅ แนวทางแก้ไขในชุมชนกุดจิก</div>
+            <div class="dim-box-title">สร้างชมรมและเครือข่ายดูแลกันในชุมชน</div>
+            <p>จัดตั้ง "ชมรมดูแลกัน" เชื่อมผู้สูงอายุกับเยาวชน พัฒนาอาสาสมัครเยี่ยมบ้าน และฟื้นกิจกรรมประเพณีสุขภาพ</p>
+            <ul>
+              <li>อาสาสมัครเยี่ยมบ้านผู้สูงอายุ สัปดาห์ละ 2 ครั้ง</li>
+              <li>กิจกรรม "นัดวันอาทิตย์" รวมทุกวัยทำอาหารและออกกำลังกาย</li>
+              <li>ฟื้นประเพณีลงแขกเกี่ยวข้าวในรูปแบบใหม่</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 5 : มิติจิตวิญญาณ ── -->
+  <div class="slide dim-slide d4" id="slide-5">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">5 มิติสุขภาวะ — มิติที่ 04</span></div>
+      <div class="s-divider" style="margin-top:.5rem;"></div>
+      <div class="dim-layout">
+        <div class="dim-hero-card au1">
+          <div class="dim-num-label">DIMENSION 04 / 05</div>
+          <div class="dim-big-icon">🕊️</div>
+          <div class="dim-main-title">มิติจิตวิญญาณ</div>
+          <div class="dim-eng">Spiritual Well-being</div>
+          <div class="dim-accent-bar"></div>
+          <p class="dim-intro-text">วัฒนธรรมบริโภคนิยมเข้ามาแทนที่คุณค่าดั้งเดิม ผู้คนสูญเสียจุดยึดเหนี่ยวทางจิตใจและความหมายของชีวิต</p>
+          <div style="margin-top:1.2rem;">
+            <span class="tag">ปฏิบัติธรรมชุมชน</span>
+            <span class="tag">ศิลปะบำบัด</span>
+            <span class="tag">ค่ายเยาวชน</span>
+          </div>
+        </div>
+        <div class="dim-detail-col au2">
+          <div class="dim-box dim-box-prob">
+            <div class="dim-box-label">⚠ ปัญหาที่พบในชุมชนกุดจิก</div>
+            <div class="dim-box-title">การห่างไกลคุณค่าทางจิตวิญญาณ</div>
+            <p>นิคมอุตสาหกรรมนำวัฒนธรรมบริโภคมา ผู้คนห่างวัด ห่างธรรมชาติ พิธีกรรมชุมชนเสื่อมถอย เยาวชนขาดแรงบันดาลใจและจุดหมายในชีวิต</p>
+            <ul>
+              <li>อัตราการทำบุญและปฏิบัติธรรมลดลง 45% ในรอบ 10 ปี</li>
+              <li>เยาวชนส่วนใหญ่ไม่ทราบความหมายของประเพณีท้องถิ่น</li>
+              <li>พื้นที่สีเขียวและธรรมชาติในชุมชนลดลงจากการขยายนิคมฯ</li>
+            </ul>
+          </div>
+          <div class="dim-box dim-box-sol">
+            <div class="dim-box-label">✅ แนวทางแก้ไขในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ฟื้นจิตวิญญาณผ่านธรรม ศิลปะ และธรรมชาติ</div>
+            <p>ร่วมกับวัดจัดโปรแกรมปฏิบัติธรรม ค่ายธรรมชาติเยาวชน และศิลปะบำบัดเชิงวัฒนธรรมโคราช</p>
+            <ul>
+              <li>โปรแกรม "วันอาทิตย์พักใจ" ปฏิบัติธรรมที่วัดในตำบล</li>
+              <li>ค่ายเยาวชนธรรมชาติ-ธรรมะ ภาคฤดูร้อน ปีละ 1 ครั้ง</li>
+              <li>ฟื้นฟูพื้นที่สวนธรรมชาติชุมชนเป็นพื้นที่พักใจ</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 6 : มิติปัญญา ── -->
+  <div class="slide dim-slide d5" id="slide-6">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">5 มิติสุขภาวะ — มิติที่ 05</span></div>
+      <div class="s-divider" style="margin-top:.5rem;"></div>
+      <div class="dim-layout">
+        <div class="dim-hero-card au1">
+          <div class="dim-num-label">DIMENSION 05 / 05</div>
+          <div class="dim-big-icon">💡</div>
+          <div class="dim-main-title">มิติปัญญา</div>
+          <div class="dim-eng">Intellectual Well-being</div>
+          <div class="dim-accent-bar"></div>
+          <p class="dim-intro-text">ความรอบรู้สุขภาพต่ำทำให้ชาวกุดจิกตัดสินใจด้านสุขภาพผิดพลาด ตกเป็นเหยื่อผลิตภัณฑ์เถื่อน และภูมิปัญญาท้องถิ่นใกล้สูญหาย</p>
+          <div style="margin-top:1.2rem;">
+            <span class="tag">Health Literacy</span>
+            <span class="tag">ฐานข้อมูลสมุนไพร</span>
+            <span class="tag">หลักสูตรโรงเรียน</span>
+          </div>
+        </div>
+        <div class="dim-detail-col au2">
+          <div class="dim-box dim-box-prob">
+            <div class="dim-box-label">⚠ ปัญหาที่พบในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ความรอบรู้สุขภาพต่ำและภูมิปัญญาสูญหาย</div>
+            <p>60% ของชาวกุดจิกขาดความรอบรู้สุขภาพ ตกเป็นเหยื่อโฆษณาผลิตภัณฑ์สุขภาพเถื่อน และองค์ความรู้สมุนไพรโคราชของผู้เฒ่ากำลังสูญหายไปตามรุ่น</p>
+            <ul>
+              <li>พบผลิตภัณฑ์สุขภาพที่ไม่มี อย. ขายในชุมชนกว่า 40 รายการ</li>
+              <li>ผู้รู้ภูมิปัญญาสมุนไพรโคราชในชุมชนเหลือเพียง 3–4 คน อายุ 70+</li>
+              <li>เยาวชนไม่มีช่องทางเรียนรู้ภูมิปัญญาท้องถิ่น</li>
+            </ul>
+          </div>
+          <div class="dim-box dim-box-sol">
+            <div class="dim-box-label">✅ แนวทางแก้ไขในชุมชนกุดจิก</div>
+            <div class="dim-box-title">ห้องเรียนสุขภาพและฐานข้อมูลดิจิทัล</div>
+            <p>จัดตั้งห้องเรียนสุขภาพชุมชน รวบรวมภูมิปัญญาสมุนไพรโคราชเป็น Digital Archive และบูรณาการในหลักสูตรโรงเรียน</p>
+            <ul>
+              <li>"ห้องเรียนสุขภาพกุดจิก" ทุกเย็นวันพุธ ที่ รพ.สต.</li>
+              <li>โครงการ "ผู้เฒ่าสอนหลาน" บันทึกภูมิปัญญาสมุนไพร</li>
+              <li>วิชาสุขภาวะท้องถิ่นในโรงเรียนประถมทุกแห่งในตำบล</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 7 : OBJECTIVES ── -->
+  <div class="slide" id="slide-7" style="background:var(--white);">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">เป้าหมาย</span></div>
+      <h2 class="s-title au1">วัตถุประสงค์โครงการ</h2>
+      <p class="s-desc au2">เป้าหมายที่วัดผลได้ชัดเจนสำหรับชุมชนกุดจิกใน 3 ปี</p>
+      <div class="s-divider"></div>
+      <div class="obj-grid">
+        <div class="ocard au1">
+          <div class="onum">01</div>
+          <h3>ตั้งศูนย์สุขภาวะชุมชน</h3>
+          <p>พัฒนา รพ.สต.กุดจิก เป็นศูนย์บูรณาการสุขภาพองค์รวม ครอบคลุม 5 มิติในที่เดียว</p>
+        </div>
+        <div class="ocard au2">
+          <div class="onum">02</div>
+          <h3>พัฒนาแกนนำ 50 คน</h3>
+          <p>สร้าง Community Health Champion จากชุมชนกุดจิก 50 คน ขับเคลื่อนสุขภาวะได้เอง</p>
+        </div>
+        <div class="ocard au3">
+          <div class="onum">03</div>
+          <h3>ลด NCDs 20% ใน 3 ปี</h3>
+          <p>ลดอัตราโรคไม่ติดต่อเรื้อรังในชุมชนกุดจิกอย่างน้อย 20% ผ่านการปรับพฤติกรรม</p>
+        </div>
+        <div class="ocard au4">
+          <div class="onum">04</div>
+          <h3>ฟื้นภูมิปัญญาโคราช</h3>
+          <p>รวบรวมองค์ความรู้สมุนไพรและการแพทย์แผนไทยโคราชกว่า 80 รายการสู่ดิจิทัล</p>
+        </div>
+        <div class="ocard au5">
+          <div class="onum">05</div>
+          <h3>สร้างเครือข่ายดูแลกัน</h3>
+          <p>ก่อตั้งกลุ่มดูแลสุขภาพชุมชนอย่างน้อย 5 กลุ่ม เชื่อมทุกหมู่บ้านในตำบลกุดจิก</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 8 : OUTCOMES ── -->
+  <div class="slide" id="slide-8" style="background:var(--mist);">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">ผลลัพธ์</span></div>
+      <h2 class="s-title au1">ผลที่คาดว่าจะได้รับ</h2>
+      <p class="s-desc au2">การเปลี่ยนแปลงที่จะเกิดขึ้นในชุมชนกุดจิกเมื่อโครงการสำเร็จ</p>
+      <div class="s-divider"></div>
+      <div class="out-grid">
+        <div class="outcard au1"><div class="outcard-icon">📉</div><h3>สุขภาพกายดีขึ้น</h3><p>อัตราเบาหวาน-ความดันรายใหม่ลดลง ประชาชนกว่า 70% มีพฤติกรรมสุขภาพที่ดีขึ้น</p></div>
+        <div class="outcard au2"><div class="outcard-icon">😌</div><h3>สุขภาพจิตแข็งแกร่ง</h3><p>คะแนนความเครียดลดลง ผู้ป่วยจิตใจเข้าถึงการช่วยเหลือได้ภายใน 48 ชั่วโมง</p></div>
+        <div class="outcard au3"><div class="outcard-icon">🌐</div><h3>ชุมชนเชื่อมโยงกัน</h3><p>ผู้สูงอายุโดดเดี่ยวได้รับการเยี่ยมสม่ำเสมอ กิจกรรมชุมชนฟื้นคืน</p></div>
+        <div class="outcard au4"><div class="outcard-icon">🙏</div><h3>จิตวิญญาณกลับมา</h3><p>เยาวชนมีส่วนร่วมกิจกรรมจิตวิญญาณเพิ่ม 60% ประเพณีท้องถิ่นได้รับการสืบทอด</p></div>
+        <div class="outcard au5"><div class="outcard-icon">📚</div><h3>ความรู้สุขภาพสูงขึ้น</h3><p>ประชาชนกว่า 80% ผ่านเกณฑ์ Health Literacy ระดับพื้นฐาน</p></div>
+        <div class="outcard" style="animation-delay:.44s"><div class="outcard-icon">💰</div><h3>ค่าใช้จ่ายลดลง</h3><p>ครัวเรือนลดค่าสุขภาพเฉลี่ย 15–20% จากการป้องกันโรคและสมุนไพรชุมชน</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 9 : SUSTAINABILITY ── -->
+  <div class="slide" id="slide-9">
+    <div class="slide-inner">
+      <div class="au"><span class="s-eyebrow">ความยั่งยืน</span></div>
+      <h2 class="s-title au1">ทำอย่างไรให้ยั่งยืน?</h2>
+      <p class="s-desc au2">ออกแบบให้ชุมชนกุดจิกขับเคลื่อนตัวเองได้ โดยไม่ต้องพึ่งพาโครงการจากภายนอก</p>
+      <div class="s-divider"></div>
+      <div class="sust-grid">
+        <div class="scard au1"><div class="scard-icon">🏛️</div><h3>ผนวกกับโครงสร้างท้องถิ่น</h3><p>โอนงานสู่ อบต.กุดจิก และ รพ.สต. ให้มีงบประมาณในแผนพัฒนาท้องถิ่น 3–5 ปี</p></div>
+        <div class="scard au2"><div class="scard-icon">👩‍⚕️</div><h3>แกนนำชุมชนเป็นเจ้าของ</h3><p>ถ่ายทอดทักษะสู่ Health Champion บริหารจัดการโปรแกรมได้เองภายในปีที่ 2</p></div>
+        <div class="scard au3"><div class="scard-icon">💚</div><h3>กองทุนสุขภาวะกุดจิก</h3><p>ตั้งกองทุนจากขายสมุนไพร การบริจาค และ CSR จากนิคมฯ สูงเนิน</p></div>
+        <div class="scard au4"><div class="scard-icon">📱</div><h3>ระบบติดตามดิจิทัล</h3><p>ระบบบันทึกข้อมูลสุขภาพชุมชนออนไลน์ ติดตามและปรับแผนได้ต่อเนื่อง</p></div>
+        <div class="scard au5"><div class="scard-icon">🌱</div><h3>สืบทอดวัฒนธรรมสุขภาพ</h3><p>บูรณาการในหลักสูตรโรงเรียนประถมในตำบล ปลูกฝังตั้งแต่วัยเยาว์</p></div>
+        <div class="scard" style="animation-delay:.44s"><div class="scard-icon">🔗</div><h3>เครือข่ายชุมชนกึ่งเมือง</h3><p>เชื่อมต่อชุมชนกึ่งเมืองอื่นๆ ในโคราช แลกเปลี่ยนองค์ความรู้และขยายโมเดล</p></div>
+      </div>
+      <div class="tl-strip au">
+        <div class="tlc"><div class="tlc-y">ปีที่ 1</div><div class="tlc-t">สำรวจ ตั้งศูนย์ อบรมแกนนำ 25 คน นำร่อง 3 หมู่บ้าน</div></div>
+        <div class="tlc"><div class="tlc-y">ปีที่ 2</div><div class="tlc-t">ขยายครบ 12 หมู่บ้าน จัดตั้งกองทุน แกนนำครบ 50 คน</div></div>
+        <div class="tlc"><div class="tlc-y">ปีที่ 3</div><div class="tlc-t">ถ่ายโอนสู่ชุมชน วัดผล ขยายสู่ตำบลข้างเคียง</div></div>
+        <div class="tlc" style="border-color:rgba(184,232,202,.4);"><div class="tlc-y">ปีที่ 4+</div><div class="tlc-t">ชุมชนขับเคลื่อนตนเอง เป็นต้นแบบในโคราช</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 10 : SUMMARY ── -->
+  <div class="slide" id="slide-10">
+    <div class="slide-inner">
+      <div class="sum-inner">
+        <div class="sum-card">
+          <div class="au"><span class="s-eyebrow">บทสรุป</span></div>
+          <div class="s-divider" style="margin:1rem auto;"></div>
+          <div class="sum-quote au1">
+            "ชุมชนกุดจิกไม่ได้ขาดแค่โรงพยาบาล<br>
+            แต่ขาดระบบที่ดูแลทุกมิติของชีวิตพร้อมกัน—<br>
+            กาย จิตใจ สังคม จิตวิญญาณ และปัญญา"
+          </div>
+          <p class="sum-text au2">
+            โครงการ <strong>สุขภาวะรากแก้ว ชุมชนกุดจิก</strong> บูรณาการสุขภาพ 5 มิติ ผ่านแกนนำชุมชน อาสาสมัคร วัด โรงเรียน และ รพ.สต. เพื่อสร้างต้นแบบ "ชุมชนกึ่งเมืองสุขภาวะดี" ที่ขยายได้ทั่วโคราชและไทย
+          </p>
+          <div class="sum-actions au3">
+            <button class="btn-p" onclick="goTo(0)">⬆ กลับหน้าแรก</button>
+            <button class="btn-o" onclick="goTo(1)">ดูข้อมูลชุมชน</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 11 : TEAM ── -->
+  <div class="slide" id="slide-11">
+    <div class="slide-inner">
+      <div class="team-header-row">
+        <div>
+          <div class="au"><span class="s-eyebrow">ผู้จัดทำ</span></div>
+          <h2 class="s-title au1">คณะผู้จัดทำโครงการ</h2>
+          <p class="s-desc au2">นักศึกษาผู้ร่วมพัฒนาโครงการสุขภาวะรากแก้ว ชุมชนกุดจิก</p>
+          <div class="s-divider"></div>
+        </div>
+        <div class="au2"><span class="team-count-badge">👥 25 คน</span></div>
+      </div>
+      <div class="team-grid">
+        <div class="member-card au1">
+          <div class="member-avatar">1</div>
+          <div class="member-info">
+            <div class="member-name"> พนมพร หล่อพันธ์</div>
+            <div class="member-id">6840411066</div>
+          </div>
+        </div>
+        <div class="member-card au1">
+          <div class="member-avatar">2</div>
+          <div class="member-info">
+            <div class="member-name"> วรรณพร สุขสวัสดิ์</div>
+            <div class="member-id">6840411016</div>
+          </div>
+        </div>
+        <div class="member-card au2">
+          <div class="member-avatar">3</div>
+          <div class="member-info">
+            <div class="member-name"> ไชยภัทร มนัสชล</div>
+            <div class="member-id">6840410934</div>
+          </div>
+        </div>
+        <div class="member-card au2">
+          <div class="member-avatar">4</div>
+          <div class="member-info">
+            <div class="member-name"> เขมจิรา เฮ่าหนู</div>
+            <div class="member-id">6840410916</div>
+          </div>
+        </div>
+        <div class="member-card au3">
+          <div class="member-avatar">5</div>
+          <div class="member-info">
+            <div class="member-name"> นิภาภัทร เตียวพานิช</div>
+            <div class="member-id">6840410978</div>
+          </div>
+        </div>
+        <div class="member-card au3">
+          <div class="member-avatar">6</div>
+          <div class="member-info">
+            <div class="member-name"> วนิดา โชติรัตน์</div>
+            <div class="member-id">6840411013</div>
+          </div>
+        </div>
+        <div class="member-card au4">
+          <div class="member-avatar">7</div>
+          <div class="member-info">
+            <div class="member-name"> กรวิชญ์ เทียนิระมล</div>
+            <div class="member-id">6840410906</div>
+          </div>
+        </div>
+        <div class="member-card au4">
+          <div class="member-avatar">8</div>
+          <div class="member-info">
+            <div class="member-name"> ธนกร พัสดุสาร</div>
+            <div class="member-id">6840410953</div>
+          </div>
+        </div>
+        <div class="member-card au5">
+          <div class="member-avatar">9</div>
+          <div class="member-info">
+            <div class="member-name"> อนุพงศ์ พัฒนะ</div>
+            <div class="member-id">6840411045</div>
+          </div>
+        </div>
+        <div class="member-card au5">
+          <div class="member-avatar">10</div>
+          <div class="member-info">
+            <div class="member-name">ณิชาดา ศรีรอด</div>
+            <div class="member-id">6840410949</div>
+          </div>
+        </div>
+        <div class="member-card au1">
+          <div class="member-avatar">11</div>
+          <div class="member-info">
+            <div class="member-name"> กนกวรรณ ว่องจริงไว</div>
+            <div class="member-id">6840610169</div>
+          </div>
+        </div>
+        <div class="member-card au2">
+          <div class="member-avatar">12</div>
+          <div class="member-info">
+            <div class="member-name"> ทิฆัมพร ฤทธี</div>
+            <div class="member-id">6840610113</div>
+          </div>
+        </div>
+        <div class="member-card au3">
+          <div class="member-avatar">13</div>
+          <div class="member-info">
+            <div class="member-name"> นันท์ทิยารัตน์ ธรรมจิตต์</div>
+            <div class="member-id">6840610117</div>
+          </div>
+        </div>
+        <div class="member-card au4">
+          <div class="member-avatar">14</div>
+          <div class="member-info">
+            <div class="member-name"> วีรภัทร เนาว์นาน</div>
+            <div class="member-id">6840610134</div>
+          </div>
+        </div>
+        <div class="member-card au5">
+          <div class="member-avatar">15</div>
+          <div class="member-info">
+            <div class="member-name">ตรียภัทร ชูชาติ</div>
+            <div class="member-id">6840410950</div>
+          </div>
+        </div>
+        <div class="member-card au1">
+          <div class="member-avatar">16</div>
+          <div class="member-info">
+            <div class="member-name">ชมพูนิกข์ สุขหิรัญ</div>
+            <div class="member-id">6840411058</div>
+          </div>
+        </div>
+        <div class="member-card au2">
+          <div class="member-avatar">17</div>
+          <div class="member-info">
+            <div class="member-name">วรกัญญา ด้วงพรหม</div>
+            <div class="member-id">6840411014</div>
+          </div>
+        </div>
+        <div class="member-card au3">
+          <div class="member-avatar">18</div>
+          <div class="member-info">
+            <div class="member-name">วริศรา เห็นประเสริฐ</div>
+            <div class="member-id">6840411018</div>
+          </div>
+        </div>
+        <div class="member-card au4">
+          <div class="member-avatar">19</div>
+          <div class="member-info">
+            <div class="member-name">มัทนาพร หนูทิพย์</div>
+            <div class="member-id">6840411005</div>
+          </div>
+        </div>
+        <div class="member-card au5">
+          <div class="member-avatar">20</div>
+          <div class="member-info">
+            <div class="member-name">สโรชินี ณ นคร</div>
+            <div class="member-id">6840411031</div>
+          </div>
+        </div>
+        <div class="member-card au1">
+          <div class="member-avatar">21</div>
+          <div class="member-info">
+            <div class="member-name">เสาวลักษณ์ พัฒน์แก้ว</div>
+            <div class="member-id">6840411042</div>
+          </div>
+        </div>
+        <div class="member-card au2">
+          <div class="member-avatar">22</div>
+          <div class="member-info">
+            <div class="member-name"> สุภณิดา เพ็ชรชำนาญ</div>
+            <div class="member-id">6840411040</div>
+          </div>
+        </div>
+        <div class="member-card au3">
+          <div class="member-avatar">23</div>
+          <div class="member-info">
+            <div class="member-name">ฉัตชนก ต่าง</div>
+            <div class="member-id">6840410926</div>
+          </div>
+        </div>
+        <div class="member-card au4">
+          <div class="member-avatar">24</div>
+          <div class="member-info">
+            <div class="member-name">ฐัติกานต์ อัฐซิ้น</div>
+            <div class="member-id">6840410937</div>
+          </div>
+        </div>
+        <div class="member-card au5">
+          <div class="member-avatar">25</div>
+          <div class="member-info">
+            <div class="member-name">สุชานาถ วงศ์กิจพาณิช</div>
+            <div class="member-id">6840411035</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end viewport -->
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<div id="bottom-nav">
+  <button class="nav-arrow" id="prevBtn" onclick="prevSlide()">
+    <div class="arrow-icon">←</div>
+    <div>
+      <span class="nav-section-label">ย้อนกลับ</span>
+      <span class="nav-section-name" id="prevLabel">—</span>
+    </div>
+  </button>
+  <button class="nav-arrow" id="nextBtn" onclick="nextSlide()">
+    <div style="text-align:right;">
+      <span class="nav-section-label">หน้าถัดไป</span>
+      <span class="nav-section-name" id="nextLabel">—</span>
+    </div>
+    <div class="arrow-icon">→</div>
+  </button>
+</div>
+
+<script>
+const SLIDES = [
+  { id: 'slide-0',  name: 'หน้าแรก' },
+  { id: 'slide-1',  name: 'ที่มาและความสำคัญ' },
+  { id: 'slide-2',  name: 'มิติกาย' },
+  { id: 'slide-3',  name: 'มิติจิตใจ' },
+  { id: 'slide-4',  name: 'มิติสังคม' },
+  { id: 'slide-5',  name: 'มิติจิตวิญญาณ' },
+  { id: 'slide-6',  name: 'มิติปัญญา' },
+  { id: 'slide-7',  name: 'วัตถุประสงค์' },
+  { id: 'slide-8',  name: 'ผลที่คาดหวัง' },
+  { id: 'slide-9',  name: 'ความยั่งยืน' },
+  { id: 'slide-10', name: 'สรุปโครงการ' },
+  { id: 'slide-11', name: 'ผู้จัดทำ' },
+];
+
+let current = 0;
+let animating = false;
+
+// ── Build desktop nav links ──
+const topbarLinks = document.getElementById('topbarLinks');
+SLIDES.forEach((s, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = s.name;
+  btn.dataset.idx = i;
+  btn.addEventListener('click', () => { goTo(i); closeMobileMenu(); });
+  topbarLinks.appendChild(btn);
+});
+
+// ── Build mobile dropdown nav ──
+const mobileNav = document.getElementById('mobileNav');
+SLIDES.forEach((s, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = s.name;
+  btn.dataset.idx = i;
+  btn.addEventListener('click', () => { goTo(i); closeMobileMenu(); });
+  mobileNav.appendChild(btn);
+});
+
+// ── Build dot nav (mobile) ──
+const dotNav = document.getElementById('dotNav');
+SLIDES.forEach((s, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.title = s.name;
+  d.addEventListener('click', () => { goTo(i); closeMobileMenu(); });
+  dotNav.appendChild(d);
+});
+
+// ── Hamburger ──
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+hamburgerBtn.addEventListener('click', () => {
+  mobileNav.classList.toggle('open');
+});
+function closeMobileMenu() { mobileNav.classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (!hamburgerBtn.contains(e.target) && !mobileNav.contains(e.target)) {
+    closeMobileMenu();
+  }
+});
+
+function getEl(i) { return document.getElementById(SLIDES[i].id); }
+
+function updateUI() {
+  document.getElementById('slideCounter').textContent = `${current + 1} / ${SLIDES.length}`;
+
+  // dots
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+
+  // desktop nav buttons
+  topbarLinks.querySelectorAll('button').forEach((btn, i) => btn.classList.toggle('tl-active', i === current));
+
+  // mobile nav buttons
+  mobileNav.querySelectorAll('button').forEach((btn, i) => btn.classList.toggle('tl-active', i === current));
+
+  // bottom arrows
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === SLIDES.length - 1;
+  document.getElementById('prevLabel').textContent = current > 0 ? SLIDES[current - 1].name : '—';
+  document.getElementById('nextLabel').textContent = current < SLIDES.length - 1 ? SLIDES[current + 1].name : '—';
+}
+
+function triggerSlideAnimations(el) {
+  el.querySelectorAll('.au, .au1, .au2, .au3, .au4, .au5').forEach(a => {
+    a.style.animation = 'none';
+    void a.offsetWidth;
+    a.style.animation = '';
+  });
+}
+
+function goTo(target) {
+  if (animating || target === current || target < 0 || target >= SLIDES.length) return;
+  animating = true;
+
+  const direction = target > current ? 1 : -1;
+  const fromEl = getEl(current);
+  const toEl   = getEl(target);
+
+  toEl.scrollTop = 0;
+
+  toEl.style.transition = 'none';
+  toEl.classList.remove('active', 'exit-left', 'exit-right', 'enter-left', 'enter-right', 'animating');
+  toEl.classList.add(direction > 0 ? 'enter-right' : 'enter-left');
+  toEl.style.opacity = '0';
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fromEl.classList.add('animating');
+      fromEl.classList.add(direction > 0 ? 'exit-left' : 'exit-right');
+      fromEl.classList.remove('active');
+
+      toEl.style.transition = '';
+      toEl.classList.add('animating');
+      toEl.classList.remove('enter-left', 'enter-right');
+      toEl.classList.add('active');
+      toEl.style.opacity = '';
+
+      current = target;
+      updateUI();
+      triggerSlideAnimations(toEl);
+
+      setTimeout(() => {
+        fromEl.classList.remove('exit-left', 'exit-right', 'animating');
+        toEl.classList.remove('animating');
+        animating = false;
+      }, 580);
+    });
+  });
+}
+
+function nextSlide() { goTo(current + 1); }
+function prevSlide() { goTo(current - 1); }
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
+});
+
+// Touch / swipe
+let touchStartX = 0, touchStartY = 0;
+document.getElementById('viewport').addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById('viewport').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+    if (dx < 0) nextSlide(); else prevSlide();
+  }
+}, { passive: true });
+
+// Init
+getEl(0).classList.add('active');
+triggerSlideAnimations(getEl(0));
+updateUI();</script>
+</body>
+</html>
